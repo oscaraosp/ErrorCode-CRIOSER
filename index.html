@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Error Mini-Split HVAC</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta de Colores:
+           Principal (Corporativo): #060058 (Azul Oscuro Profundo)
+           Secundario (Energía/Dinamismo): #FFC300 (Dorado/Ámbar)
+           Botón/Acción: #3498db (Azul Primario)
+        */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif; /* Fuente profesional */
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #060058, #001f3f, #060058); /* Gradiente más sutil */
+            background-size: 200% 200%;
+            animation: gradientFlow 20s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* Animaciones para el flujo dinámico */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+        }
+
+        header {
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideIn 1s ease-out;
+        }
+        header img {
+            max-width: 150px;
+            height: auto;
+            transition: transform 0.3s ease;
+        }
+        header img:hover {
+            transform: scale(1.05) rotate(1deg);
+        }
+        h1 {
+            text-align: center;
+            color: #ffffff; /* Color de acento vibrante */
+            font-size: 3em;
+            font-weight: 700;
+            margin: 20px 0 10px;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-in 0.5s forwards;
+            opacity: 0; /* Para que la animación fadeIn funcione */
+        }
+        h5 {
+            text-align: center;
+            color: #9e9a9a; /* Color de acento vibrante */
+            animation: fadeIn 1s ease-in 0.5s forwards;
+            opacity: 0; /* Para que la animación fadeIn funcione */
+        }
+        #input-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1s ease-out 0.7s forwards;
+            opacity: 0;
+            max-width: 600px;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #input-container label {
+            font-size: 1.2em;
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+        #search-group {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        #error-code {
+            padding: 15px 25px;
+            flex-grow: 1; /* Ocupa el espacio disponible */
+            max-width: 250px;
+            font-size: 18px;
+            border: 2px solid #3498db;
+            border-radius: 30px;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+            background: rgba(255, 255, 255, 0.95);
+            text-align: center;
+            font-weight: 700;
+        }
+        #error-code:focus {
+            border-color: #018823b3; /* Efecto focus vibrante */
+            box-shadow: 0 0 15px #018823b3;
+            transform: scale(1.02);
+        }
+        #search-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s infinite; /* Animación de pulsación para atraer la vista */
+        }
+        #search-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        #results {
+            max-width: 1100px;
+            width: 95%;
+            margin: 20px auto;
+            animation: fadeInUp 1s ease-out;
+            padding-bottom: 50px;
+        }
+
+        /* Estilo de la Tabla: Cambiamos a un diseño más tipo "Tarjeta" */
+        .result-card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background-color: rgba(255, 255, 255, 1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-top: 5px solid #060058; /* Detalle corporativo */
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-brand {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #060058;
+            margin-bottom: 10px;
+        }
+
+        .card-description {
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .solution-btn {
+            background-color: #3498db; /* Azul primario para acción */
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            /* Nuevo hover con color de acento corporativo */
+        }
+        .solution-btn:hover {
+            background-color: #FFC300; /* Dorado/Ámbar de la paleta */
+            color: #060058;
+            transform: scale(1.05);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+        .solution-btn:active {
+            transform: scale(0.98);
+        }
+
+        .solutions {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 3px solid #3498db;
+            background-color: #f7f9fc;
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .solutions.active {
+            display: block;
+        }
+        .solutions ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .solutions ul li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+            color: #333;
+            line-height: 1.3;
+        }
+        .solutions ul li::before {
+            content: '✓'; /* Ícono de check para sensación de "solucionado" */
+            position: absolute;
+            left: 0;
+            color: #27ae60; /* Verde para éxito */
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .no-results {
+            color: #ffffff;
+            font-size: 1.5em;
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 40px;
+            animation: fadeIn 1s ease-in;
+        }
+        
+        /* --- Nuevo Estilo: Botón Scroll-to-Top --- */
+        #scrollToTopBtn {
+            display: none; /* Oculto por defecto */
+            position: fixed; /* Fijo en la pantalla */
+            bottom: 30px; /* 30px desde abajo */
+            right: 30px; /* 30px desde la derecha */
+            z-index: 1000; /* Siempre encima de todo */
+            width: 50px;
+            height: 50px;
+            background-color: #FFC300; /* Color de acento */
+            color: #060058; /* Texto/flecha en color corporativo */
+            border: none;
+            border-radius: 50%; /* Circular */
+            outline: none;
+            cursor: pointer;
+            padding: 0;
+            font-size: 24px;
+            line-height: 50px; /* Centrar la flecha */
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s, transform 0.3s, background-color 0.3s;
+        }
+
+        #scrollToTopBtn:hover {
+            background-color: #e6b200;
+            transform: scale(1.1);
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            #search-group { flex-direction: column; }
+            #error-code, #search-btn { width: 100%; max-width: none; margin-bottom: 10px; }
+            #search-btn { margin-top: 10px; }
+            
+            #scrollToTopBtn {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="LogoCompleto.png" alt="Tu Logo Empresarial" width="150px" height="auto">
+    </header>
+    <h1>Diagnóstico de Errores Mini-Split</h1>
+            <H5>By. Oscar A. Ospino </H5>
+
+    <div id="input-container">
+        <label for="error-code">¡Soluciona tu problema ahora! Ingresa el código de error (Ej: E1):</label>
+        <div id="search-group">
+            <input type="text" id="error-code" placeholder="E1, F0, P2, etc." oninput="clearResults()">
+            <button id="search-btn" onclick="searchError()">BUSCAR</button>
+        </div>
+    </div>
+    <div id="results"></div>
+
+    <button onclick="scrollToTop()" id="scrollToTopBtn" title="Ir arriba">
+        &#x25B2; </button>
+    <script>
+        // *** SOLUCIONES GENERALES DEFINIDAS PARA FACILITAR LA REPETICIÓN ***
+        const solE0 = ["Apaga y desconecta el equipo del breaker principal durante 5-10 minutos (Reset). Vuelve a encender y verifica si el error desaparece.", "Verifica la estabilidad del voltaje de la red eléctrica con un multímetro; si hay fluctuaciones, considera usar un estabilizador de voltaje.", "Inspecciona visualmente la PCB (Placa de Circuito Impreso) interior; revisa resistencias cercanas a la memoria EEPROM. Si el error persiste, la PCB debe ser reemplazada por un técnico."];
+        const solE1 = ["Apaga el breaker principal por 5 minutos para un reset completo. Vuelve a encender y observa si el error persiste.", "Verifica todo el cableado de comunicación (S/N/L o 1/2/3) entre la unidad interior y exterior. Asegúrate de que no haya cables flojos, sulfatados o dañados.", "En equipos Inverter, revisa los voltajes de señal (S-N), que deben variar (no ser constantes). Si el voltaje es constante o nulo, indica falla en el circuito de comunicación de alguna PCB (Placa de Circuito Impreso) o en un optoacoplador, que deberá ser revisado por un técnico."];
+        const solE2 = ["Verifica el voltaje de entrada al equipo, asegurando que sea estable y sin fluctuaciones. Usa un multímetro.", "Inspecciona el circuito de cruce por cero en la PCB interior (a menudo usa optoacopladores o resistencias). Cualquier fallo aquí puede causar el error.", "Si el voltaje es normal, es probable que la PCB interior esté defectuosa y deba ser reemplazada."];
+        const solE3 = ["Apaga el equipo e inspecciona el motor del ventilador interior. Gira las aspas manualmente para ver si están obstruidas por suciedad o si el eje está trabado. Límpialas.", "Revisa el conector del motor del ventilador a la PCB. El error puede deberse a un cable suelto o roto en el sensor de velocidad (Hall Effect Sensor).", "Si el motor no gira o el error persiste, el motor del ventilador interior está dañado y requiere ser reemplazado."];
+        const solE4 = ["Apaga el equipo, localiza el sensor T1 (pequeño bulbo negro cerca del evaporador) y desconéctalo de la PCB. Mide su resistencia con un multímetro.", "Compara la resistencia medida con la tabla de valores del manual del fabricante (generalmente 10kΩ a 25°C). Si es 0Ω o infinito, el sensor está dañado.", "Verifica que el cable del sensor no esté roto o desconectado en la PCB. Si el sensor está mal, reemplázalo."];
+        const solE5 = ["Apaga el equipo y revisa el sensor T2 (pegado a los tubos del evaporador). Mide su resistencia con un multímetro.", "Comprueba la conexión del sensor T2 a la PCB interior. Si la resistencia está fuera del rango normal (cero u infinito), el sensor está averiado.", "Reemplaza el sensor T2 por uno con las especificaciones de resistencia correctas."];
+        const solE6 = ["Verifica el voltaje de entrada al equipo con un multímetro; un voltaje demasiado bajo (bajo 208V) o inestable puede causar sobrecorriente.", "Limpia a fondo las bobinas del condensador (unidad exterior). El sobrecalentamiento por suciedad hace que el compresor trabaje más y aumente la corriente.", "Mide la corriente de trabajo del compresor con una pinza amperimétrica. Si es excesiva, revisa los capacitores del compresor (en equipos ON/OFF) o el módulo IPM (en Inverter)."];
+        const solH1 = ["Si el equipo está en modo calefacción, espera. El código H1 suele desaparecer automáticamente después de 5-15 minutos cuando finaliza el ciclo de descongelación.", "Si el ciclo es muy frecuente o prolongado, puede indicar bajo nivel de refrigerante. Consulta a un técnico para verificar la carga de gas.", "Verifica el sensor de la bobina exterior (T3). Si el sensor falla, el equipo no sabe cuándo iniciar o terminar el defrost correctamente."];
+        const solF1 = ["Apaga el equipo. Ubica y desconecta el sensor T4 (temperatura ambiente exterior) en la PCB de la unidad exterior. Mide su resistencia con un multímetro.", "Verifica si el cable del sensor T4 está cortado o mal conectado.", "Si la resistencia es 0Ω o infinita, reemplaza el sensor T4 con uno de las mismas características (generalmente NTC)."];
+        const solF2 = ["Apaga el equipo. Ubica el sensor T3 (pegado al tubo de descarga del compresor en la unidad exterior) y mide su resistencia con un multímetro.", "Verifica si el cable del sensor T3 está dañado o desconectado en la PCB exterior.", "Si la resistencia no es correcta, reemplaza el sensor T3. "];
+        const solF3 = ["Apaga el equipo y revisa el sensor T3 (pegado a los tubos del condensador exterior). Mide su resistencia con un multímetro.", "Verifica la conexión del sensor T3 a la PCB exterior.", "Si la resistencia está fuera de rango, reemplaza el sensor T3 por uno con las especificaciones correctas."];
+        const solP0 = ["Apaga el equipo y espera 10 minutos para que el IPM se enfríe. Limpia el disipador de calor del IPM en la PCB exterior.", "Mide el voltaje DC en el bus del IPM (DC Link). Debe ser estable y con el valor correcto (aprox. 300VDC).", "Si el voltaje es normal, el IPM está dañado o el compresor está en corto. Revisa las bobinas del compresor. Si persiste, reemplaza el IPM o la PCB exterior."];
+        const solP1 = ["Mide el voltaje de entrada al equipo con un multímetro. Si está por debajo de 180V o por encima de 250V, contacta a un electricista para revisar la red.", "Instala un regulador o protector de voltaje (supresor de picos) para estabilizar el suministro.", "Si el voltaje es normal, la falla es en el circuito de detección de voltaje de la PCB exterior, que deberá ser revisada o reemplazada."];
+        const solP2 = ["Limpia a fondo las aletas y bobinas del condensador (unidad exterior) para mejorar la disipación de calor.", "Verifica que el ventilador exterior esté funcionando correctamente a alta velocidad. Si no lo hace, revisa el motor y su capacitor.", "Verifica la carga de refrigerante; el exceso de gas o una válvula de expansión bloqueada pueden causar alta presión y temperatura de descarga."];
+        const solP3 = ["Si la temperatura ambiente exterior es extremadamente baja (cerca de 0°C o menos), esta es una protección normal. El equipo se detendrá para evitar daños.", "Verifica que el sensor de temperatura ambiente exterior (T4/F1) esté funcionando correctamente (mide su resistencia).", "Si el error ocurre a temperaturas normales, revisa la PCB exterior por fallos de lógica."];
+        const solH3 = ["Verifica si hay falta o exceso de gas refrigerante. Ambos pueden causar un consumo excesivo de corriente y recalentamiento (requiere manómetros).", "Limpia a fondo las bobinas del condensador exterior para mejorar la disipación de calor.", "Mide la resistencia del protector térmico (sensor P2). Si está abierto, reemplázalo. Si el error persiste y el compresor está caliente, el compresor podría estar dañado."];
+        const solEP = ["Revisa la conexión del sensor de carcaza (Protector Térmico) a la PCB exterior. Mide su resistencia.", "Si el sensor está abierto (resistencia infinita), reemplázalo.", "Verifica que el compresor no se haya sobrecalentado. Si el error persiste, puede indicar un problema interno del compresor o de refrigeración."];
+        const solEA = ["Revisa el sensor de corriente (transformador de corriente) en la PCB exterior por daños visibles.", "Asegúrate de que los cables de alimentación pasen correctamente por el transformador de corriente.", "Si la PCB detecta valores erróneos o nulos, la PCB exterior está defectuosa y debe ser reemplazada."];
+        const solEC = ["Verifica el conector y el cableado del motor paso a paso de la Válvula de Expansión Electrónica (EEV) en la unidad exterior.", "Mide la resistencia de las bobinas del motor de la EEV para detectar bobinas abiertas o en corto. (Requiere manual para valores).", "Si el motor está bien, la falla es en el circuito controlador de la EEV en la PCB exterior, que deberá ser revisada por un técnico."];
+        const solCH06 = ["Revisa el sensor de tubería de salida del evaporador. Mide su resistencia y verifica la conexión a la PCB interior.", "Si la resistencia está fuera del rango, reemplaza el sensor."];
+        const solCH12 = ["Revisa el sensor de tubería en la mitad del evaporador. Mide su resistencia y verifica la conexión a la PCB interior.", "Si la resistencia está fuera del rango, reemplaza el sensor."];
+        const solCH22_combined = solE6.concat(["Verifica el voltaje de línea; si es inestable, usa un regulador.", "Si el error persiste, la PCB exterior está defectuosa."]); // Combina E6 + específicas de CH22
+        const solCH35 = ["Busca fugas de refrigerante en tuberías, válvulas y uniones. Repara la fuga y recarga el gas con un técnico.", "Revisa el sensor o presostato de baja presión. Si está activado o defectuoso, reemplázalo.", "Verifica si hay obstrucción en la tubería o suciedad en el filtro de la unidad interior."];
+        const solC142 = ["Verifica la conexión del sensor de humedad en la PCB interior. Reemplaza el sensor de humedad si la lectura es errónea."];
+        const solEB = ["Revisa el cableado de comunicación entre la PCB principal de la unidad interior y el display frontal. Asegúrate de que los conectores estén firmes.", "Si el cableado es correcto, la PCB del display o la PCB principal interior está dañada y debe ser reemplazada."];
+        const solCL = ["Lava los filtros de aire de la unidad interior con agua tibia y jabón suave. Déjalos secar completamente antes de reinstalarlos.", "Una vez limpios, revisa el manual para saber cómo resetear el recordatorio (generalmente un botón en el control o en la unidad)."];
+        const solE143 = ["Asegúrate de que el sensor de movimiento (si existe) no esté obstruido o sucio.", "Revisa el cableado del sensor a la PCB interior. Reemplaza el sensor si está defectuoso."];
+        const solECU = ["Verificar la Conexión del Sensor: Apague el aire acondicionado y desconéctelo de la corriente. Localice el sensor afectado (puede ser el sensor de ambiente o el sensor de pozo/serpentín, ambos en la unidad interior). Inspeccione visualmente el cableado y el conector en la Placa de Circuito Impreso (PCB) para asegurarse de que no haya cables rotos, sueltos, o corrosión. Reconecte firmemente si encuentra alguna desconexión. Medir la Resistencia del Sensor: Desconecte el sensor de la PCB y use un multímetro en la escala de kilohmios para medir su resistencia. El valor medido debe ser un valor finito y no debe ser cero ($\text{corto}$) ni infinito ($\text{circuito abierto}$). Adicionalmente, aplique un poco de calor con la mano; si el sensor es correcto, la resistencia debe disminuir (característica NTC). Reemplazar el Sensor o la PCB: Si la resistencia medida indica circuito abierto, cortocircuito, o si no varía con la temperatura, reemplace el sensor por uno nuevo con el mismo valor nominal. Si el sensor está bien pero el error persiste, o si no hay voltaje en los pines de conexión del sensor en la PCB, el problema es la propia Placa de Circuito Impreso y deberá ser reparada o reemplazada."];
+        // ====================================================================================
+        // *** INICIO DE CÓDIGOS NUEVOS Y CORRECCIONES SOLICITADAS POR EL USUARIO ***
+        // ====================================================================================
+
+        // SOLUCIONES NUEVAS BASADAS EN EL CSV:
+        const solF0 = ["Apaga el equipo e inspecciona las aletas y bobinas de la unidad exterior (condensador) por suciedad excesiva; si están sucias, lávalas a fondo para reducir la carga.", "Verifica que el motor del ventilador exterior esté girando libremente y a la velocidad adecuada.", "Mide la corriente de trabajo del compresor con una pinza amperimétrica. Si es excesiva, revisa los capacitores (si aplica) o la unidad compresora.", "Si las causas externas se descartan, la PCB exterior puede tener un fallo en el circuito de detección de corriente y debe ser reemplazada."];
+        const solF4 = ["Realiza un reset eléctrico desconectando el breaker principal por 5 minutos.", "Verifica la estabilidad del voltaje de entrada a la unidad exterior.", "Si el error persiste, la memoria EEPROM de la PCB exterior está corrupta y la tarjeta debe ser reemplazada."];
+        const solF5 = ["Apaga el equipo y revisa el motor del ventilador exterior. Gira las aspas manualmente para ver si están obstruidas o si el eje está trabado.", "Verifica el conector del motor del ventilador a la PCB exterior; revisa si hay cables sueltos o dañados en el sensor de velocidad (Hall).", "Mide el voltaje de alimentación del motor. Si el motor no gira o el error persiste, el motor del ventilador exterior está dañado y requiere ser reemplazado."];
+        const solF8 = ["Diagnóstico de Resistencia: Apague y desconecte el equipo. Localice el sensor T5 (está sujeto a la tubería de succión del compresor, que es la línea gruesa en la unidad exterior) y mida su resistencia (ohmios) con un multímetro. El valor debe ser finito y coincidir con el valor nominal del fabricante a temperatura ambiente.", "Inspección y Continuidad del Cableado: Verifique que el cable del sensor no esté dañado, cortado o desconectado en la Placa de Circuito Impreso PCB exterior. Si el cable está intacto, puede probar la continuidad desde el sensor hasta el conector de la PCB", "Reemplazo del Sensor: Si la medición en el paso 1 muestra circuito abierto ohmios en 0 o cortocircuito, reemplace el sensor T5 por uno nuevo con las especificaciones de resistencia correctas."];
+        const solP4 = ["Apaga el equipo (reset) y espera 10 minutos para que el IPM se enfríe.", "Verifica la continuidad (resistencia) entre los terminales U, V, W del compresor (deben ser iguales) para descartar un corto o circuito abierto en el compresor.", "Si el compresor está bien, el fallo es del circuito IPM o de control de drive en la PCB exterior. La PCB debe ser reemplazada."];
+        const solP5 = ["Verifica que la unidad interior y la unidad exterior estén configuradas para el mismo modo de operación (ambas en Frío o ambas en Calor). Si el equipo es solo frío, esto puede ser causado por una señal de sensor incorrecta.", "Verifica el sensor de temperatura ambiente interior (T1) y el sensor de la bobina interior (T2). Si alguno da una lectura errónea, el equipo puede intentar iniciar un modo incorrecto.", "Si el error persiste, la PCB interior o exterior puede tener un fallo de lógica de control."];
+        const solP9 = ["Reinicia el equipo desconectando la alimentación por 5-10 minutos.", "Este error es de protección de software/firmware en el driver Inverter. Si el equipo no tiene problemas visibles (voltaje, corriente, temperatura), el fallo es de la PCB exterior.", "La PCB exterior (unidad Inverter) debe ser reemplazada o, si es posible, reprogramada por un servicio técnico."];
+        const solUE = ["Verifica la estabilidad del voltaje de entrada a la unidad exterior con un multímetro. La inestabilidad puede ser detectada como un error.", "Inspecciona el circuito de detección de voltaje en la PCB exterior (a menudo usa optoacopladores o resistencias).", "Si el error persiste y el voltaje es estable, la falla es en el circuito de detección de voltaje (sensor) de la PCB exterior y la tarjeta debe ser reemplazada."];
+        // Nueva solución para EC (Fugas) - El CSV indica que EC en GENERAL es Detección de fugas
+        const solEC_fugas = ["Revisa visualmente todas las tuberías de cobre, uniones y válvulas por rastros de aceite (indicando fuga de refrigerante). Usa un detector de fugas.", "Si se encuentra una fuga, debe ser reparada por un técnico y el sistema debe ser recargado con la cantidad correcta de refrigerante.", "Si no hay fugas, el error puede deberse al sensor/presostato de baja presión o a un fallo en la PCB exterior que detecta la falta de refrigerante."];
+        // Solución combinada para P2 (Alta Descarga + IPM)
+        const solP2_IPM = solP2.concat(["El error P2 por Módulo IPM es crítico. Apaga el equipo y revisa el disipador de calor del IPM en la PCB exterior; asegúrate de que el ventilador exterior esté enfriando correctamente el IPM.", "Mide el voltaje DC en el bus (DC Link). Si el voltaje es normal, el IPM está dañado por sobretemperatura y la PCB exterior debe ser reemplazada."]);
+
+
+        // Objeto 'errorData': BASE DE DATOS DE ERRORES AMPLIADA y CORREGIDA.
+        const errorData = {
+            "E0": {
+                "GENERAL": {
+                    desc: "Error de parámetro EEPROM (Electrically Erasable Programmable Read-Only Memory, memoria programable que almacena configuraciones) de la unidad interior",
+                    solutions: solE0
+                },
+                "CIAC Carrier": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "CONFORFRESH": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "HACEB": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "KIELMANN SERIE MO": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "LG": { desc: "Sensor de aire interior abierto o en cortocircuito (Similar a CH09)", solutions: ["Revisa el sensor T1 (temperatura ambiente) en la unidad interior. Mide su resistencia con un multímetro. Si la lectura es infinita o cero, reemplaza el sensor.", "Verifica la conexión del sensor en la PCB (Placa de Circuito Impreso) interior."] },
+                "MIDEA": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "MIRAGE (Mangnum 32)": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "NORDYNE": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "TCL": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "TRANE": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "YORK": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 }
+            },
+             "EE": {
+                "CONFORFRESH": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "TCL": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+                "TRANE": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+
+            },
+            "CH09": {
+                "LG": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+            },
+            "E163": {
+                "SAMSUNG": { desc: "Error de parámetro EEPROM de la unidad interior", solutions: solE0 },
+            },
+
+            "E1": {
+                "GENERAL": {
+                    desc: "Error de comunicación entre unidades Interiores/Exteriores. Fallo en la 'conversación' serial.",
+                    solutions: solE1
+                },
+                "CIAC Carrier": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "CONFORFRESH": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "HACEB": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "KIELMANN SERIE CO": { desc: "Error de comunicación de unidades Interiores/exteriores (F1)", solutions: solE1 },
+                "KIELMANN SERIE MO": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "LG": { desc: "Error de comunicación entre unidades interior y exterior (CH05)", solutions: solE1 },
+                "MIDEA": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "MIRAGE (Mangnum 32)": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "MIRAGE (XR)": { desc: "Proteccion de alta presion en el sistema", solutions: solCH35 },
+                "NORDYNE": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "SAMSUNG": { desc: "Error de comunicación de unidades Interiores/exteriores (E102)", solutions: solE1 },
+                "TCL": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "TRANE": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "YORK": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 }
+            },
+            "CH05": {
+                "LG": {
+                    desc: "Error de comunicación entre unidades Interiores/Exteriores. Fallo en la 'conversación' serial.",
+                    solutions: solE1
+                },
+            },
+             "E102": {
+                "SAMSUNG": {
+                    desc: "Error de comunicación entre unidades Interiores/Exteriores. Fallo en la 'conversación' serial.",
+                    solutions: solE1 },
+            },
+
+            "E2": {
+                "GENERAL": {
+                    desc: "Error de detección de señal (Cruce por cero). Indica un fallo en la medición de la frecuencia AC de la línea.",
+                    solutions: solE2
+                },
+                "CIAC Carrier": { desc: "Error de detección de señal (Cruce por cero)", solutions: solE2 },
+                "HACEB": { desc: "Error de detección de señal (Cruce por cero)", solutions: solE2 },
+                "KIELMANN SERIE MO": { desc: "Error de detección de señal (Cruce por cero)", solutions: solE2 },
+                "MIDEA": { desc: "Error de detección de señal (Cruce por cero)", solutions: solE2 },
+                "MIRAGE (Mangnum 32)": { desc: "Error de detección de señal (Cruce por cero)", solutions: solE2 },
+                "NORDYNE": { desc: "Error de detección de señal (Cruce por cero)", solutions: solE2 },
+                "CONFORFRESH": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 },
+                "TCL": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 },
+                "TRANE": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 },
+            },
+             "E193": {
+                "SAMSUNG": {
+                    desc: "Error de detección de señal (Cruce por cero). Indica un fallo en la medición de la frecuencia AC de la línea.",
+                    solutions: solE2 },
+            },
+            "U8": {
+                "MIRAGE": {
+                    desc: "Error de detección de señal (Cruce por cero). Indica un fallo en la medición de la frecuencia AC de la línea.",
+                    solutions: solE2 },
+            },
+
+            "E3": {
+                "GENERAL": {
+                    desc: "La velocidad del ventilador interior funciona fuera del rango normal (problema con el sensor de efecto Hall o motor).",
+                    solutions: solE3
+                },
+                "CIAC Carrier": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "CONFORFRESH": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "HACEB": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "KIELMANN SERIE MO": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "LG": { desc: "Error en el motor del ventilador interior (CH10)", solutions: solE3 },
+                "MIDEA": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "MIRAGE (Mangnum 32)": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "MIRAGE (XR)": { desc: "Proteccion de Baja presion en el sistema", solutions: solCH35 },
+                "NORDYNE": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "TCL": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "TRANE": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "YORK": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 }
+            },
+            "CH10": {
+                "LG": {
+                    desc: "La velocidad del ventilador interior funciona fuera del rango normal (problema con el sensor de efecto Hall o motor).",
+                    solutions: solE3 },
+            },
+            "H6": {
+                "MIRAGE": {
+                    desc: "La velocidad del ventilador interior funciona fuera del rango normal (problema con el sensor de efecto Hall o motor).",
+                    solutions: solE3 },
+            },
+            "E154": {
+                "SAMSUNG": {
+                    desc: "La velocidad del ventilador interior funciona fuera del rango normal (problema con el sensor de efecto Hall o motor).",
+                    solutions: solE3 },
+            },
+
+            "E4": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto (resistencia infinita) o tiene corto en circuito (resistencia cero).",
+                    solutions: solE4
+                },
+                "CIAC Carrier": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "CONFORFRESH": { desc: "Detección de fugas de refrigerante o escasez de refrigerante (ODU)", solutions: solEC_fugas },
+                "KIELMANN SERIE MO": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "MIRAGE (Mangnum 32)": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "YORK": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 }
+            },
+            "CH01": {
+                "LG": {
+                    desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto (resistencia infinita) o tiene corto en circuito (resistencia cero).",
+                    solutions: solE4 },
+            },
+            "E121": {
+                "SAMSUNG": {
+                    desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto (resistencia infinita) o tiene corto en circuito (resistencia cero).",
+                    solutions: solE4, },
+            },
+            "E5": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto en circuito.",
+                    solutions: solE5
+                },
+                "CIAC Carrier": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto en circuito", solutions: solE5 },
+                "HACEB": { desc: "El sensor de temperatura ambiento exterior T4 circuito abierto o cortocircuito", solutions: solF1 },
+                "HACEB OPCION 2": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "KIELMANN SERIE MO": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto en circuito", solutions: solE5 },
+                "MIRAGE (Mangnum 32)": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto en circuito", solutions: solE5 },
+                "MIRAGE (XR)": { desc: "Protección de sobrecarga de corriente", solutions: solF0 },
+                "YORK": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto en circuito (E2)", solutions: solE5 },
+                "MIDEA": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "NORDYNE": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "TCL": { desc: "La configuración del modelo interior y exterior es incorrecta", solutions: solE5 },
+            },
+            "E6": {
+                "GENERAL": {
+                    desc: "Protección por sobrecorriente AC (Corriente Alterna). Indica que el consumo de amperios es demasiado alto, generalmente por el compresor.",
+                    solutions: solE6
+                },
+                "CONFORFRESH": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "HACEB": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "HACEB OPCION 2": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 },
+                "MIDEA": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "MIRAGE (XR)": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "NORDYNE": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 },
+                "TCL": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "TRANE": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+            },
+
+            "E7": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito.",
+                    solutions: solF1
+                },
+                "CONFORFRESH": { desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito (E9)", solutions: solF1 },
+                "TCL": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "TRANE": { desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito", solutions: solF1 },
+                "NORDYNE": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal", solutions: solF5 },
+                "HACEB": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal", solutions: solF5 },
+                "MIDEA": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal", solutions: solF5 }
+            },
+            "E8": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura de descarga del compresor TP circuito abierto o cortocircuito",
+                    solutions: solF3
+                },
+            },
+            "E9": {
+                "GENERAL": {
+                    desc: "Mal funcionamiento de IPM o protección de corriente IGBT demasiado fuerte",
+                    solutions: solP0
+                },
+            },
+            "EF": {
+                "CONFORFRESH": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal",  solutions: solF5 },
+                "TCL": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal",  solutions: solF5 },
+                "TRANE": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal",  solutions: solF5 },
+                "MIRAGE (Mangnum 32)": { desc: "Error en el sensor inteligente",  solutions: solECU },
+            },
+            "EU": {
+                "GENERAL": {
+                    desc: "Protección contra sobretensión o baja tensión (Voltaje)",
+                    solutions: solP1
+                },
+            },
+            "E554": {
+                "SAMSUNG": {
+                    desc: "Detección de fugas de refrigerante o escasez de refrigerante (ODU)",
+                    solutions: solEC_fugas
+                },
+            },
+            "H1": {
+                "GENERAL": {
+                    desc: "Ciclo de descongelación (Defrosting) activo. Es una operación normal para derretir el hielo en la unidad exterior en modo calefacción.",
+                    solutions: solH1
+                },
+                "CIAC Carrier": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "CONFORFRESH": { desc: "Ciclo de descongelación (Defrosting) activo (E8)", solutions: solH1 },
+                "HACEB": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "KIELMANN SERIE MO": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "LG": { desc: "Ciclo de descongelación (Defrosting) activo (CH53)", solutions: solH1 },
+                "MIDEA": { desc: "Ciclo de descongelación (Defrosting) activo (E8)", solutions: solH1 },
+                "MIRAGE (Mangnum 32)": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "MIRAGE (XR)": { desc: "Ciclo de descongelación (Defrosting) activo (F7)", solutions: solH1 },
+                "NORDYNE": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "SAMSUNG": { desc: "Ciclo de descongelación (Defrosting) activo (E401)", solutions: solH1 },
+                "TCL": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "TRANE": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 },
+                "YORK": { desc: "Ciclo de descongelación (Defrosting) activo", solutions: solH1 }
+            },
+            "F1": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito.",
+                    solutions: solF1
+                },
+                "CIAC Carrier": { desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito (E9)", solutions: solF1 },
+                "KIELMANN SERIE CO": { desc: "Error de comunicación de unidades Interiores/exteriores", solutions: solE1 },
+                "KIELMANN SERIE MO": { desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito", solutions: solF1 },
+                "MIRAGE (Mangnum 32)": { desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito (E7)", solutions: solF1 },
+                "MIRAGE (XR)": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "YORK": { desc: "El sensor de temperatura ambiente Exterior T4 está en circuito abierto o tiene corto en circuito", solutions: solF1 }
+            },
+            "F2": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito",
+                    solutions: solF2
+                },
+                "CIAC Carrier": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "KIELMANN SERIE MO": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "KIELMANN SERIE CO": { desc: "El sensor de temperatura ambiente Interior T1 está en circuito abierto o tiene corto en circuito", solutions: solE4 },
+                "KIELMANN SERIE CO; OPCION 2": { desc: "El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 },
+                "MIRAGE (Mangnum 32)": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "MIRAGE (XR)": { desc: "El sensor de temperatura del tubo de descarga del compresor T5 está en circuito abierto o tiene corto en circuito (F2)", solutions: solF2 },
+                "YORK": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 }
+            },
+            "F3": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura de la bobina del condensador TP está en circuito abierto o tiene corto en circuito.",
+                    solutions: solF3
+                },
+                "CIAC Carrier": { desc: "El sensor de temperatura de la bobina del condensador TP está en circuito abierto o tiene corto en circuito (E9)", solutions: solF3 },
+                "KIELMANN SERIE MO": { desc: "El sensor de temperatura de la bobina del condensador TP está en circuito abierto o tiene corto en circuito", solutions: solF3 },
+                "MIRAGE (Mangnum 32)": { desc: "El sensor de temperatura de la bobina del condensador TP está en circuito abierto o tiene corto en circuito (E9)", solutions: solF3 },
+                "MIRAGE (XR)": { desc: "El sensor de temperatura ambiento exterior T4 circuito abierto o cortocircuito", solutions: solF1 },
+            },
+            "P0": {
+                "GENERAL": {
+                    desc: "Protección IPM (Intelligent Power Module) por sobrecorriente o sobrecalentamiento. Error de accionamiento del compresor Inverter.",
+                    solutions: solP0
+                },
+                "GENERAL INVERTER": {
+                    desc: "Error de accionamiento del compresor Inverter",
+                    solutions: solP4
+                },
+                "HACEB": { desc: "Protección IPM por sobrecarga (CH67)", solutions: solP0 },
+                "CIAC Carrier": { desc: "Protección IPM por sobrecarga (E4)", solutions: solP0 },
+                "MIRAGE": { desc: "Protección IPM por sobrecarga (P4)", solutions: solP0 },
+                "MIRAGE XR": { desc: "Detección de fugas de refrigerante o escasez de refrigerante (ODU)", solutions: solEC_fugas },
+                "MIDEA": { desc: "Protección IPM por sobrecarga (P4)", solutions: solP0 },
+                "TCL": { desc: "Protección do alta temperatura del módulo IPM", solutions: solP2 },
+                "TRANE": { desc: "Protección do alta temperatura del módulo IPM", solutions: solP2 },
+            },
+            "P1": {
+                "GENERAL": {
+                    desc: "Protección por sobre/baja tensión (voltaje). La fuente de alimentación está fuera del rango aceptable (generalmente 208V-240V).",
+                    solutions: solP1
+                },
+            },
+            "P2": {
+                // CORRECCIÓN: Descripción general según CSV: Protección do alta temperatura del módulo IPM
+                "GENERAL": {
+                    desc: "Protección de alta temperatura del Módulo IPM (Intelligent Power Module). El disipador de calor está sobrecalentado.",
+                    solutions: solP2_IPM
+                },
+                "CIAC Carrier": { desc: "Protección alta temperatura descarga compresor", solutions: solP2 },
+                "KIELMANN SERIE MO": { desc: "Protección alta temperatura descarga compresor", solutions: solP2 },
+                "CONFORFRESH": { desc: "Protección de sobrecarga de corriente", solutions: solF0 },
+                "MIDEA": { desc: "Protección alta temperatura descarga compresor (H3)", solutions: solP2 },
+                "MIRAGE (Mangnum 32)": { desc: "Protección alta temperatura descarga compresor (P2)", solutions: solP2 },
+                "MIRAGE (XR)": { desc: "Protección alta temperatura descarga compresor (E198)", solutions: solP2 },
+                "NORDYNE": { desc: "Protección alta temperatura descarga compresor", solutions: solP2 },
+                "SAMSUNG": { desc: "Protección alta temperatura descarga compresor (P4)", solutions: solP2 },
+                "TCL": { desc: "Protección de sobrecarga de corriente", solutions: solF0 },
+                "TRANE": { desc: "Protección de sobrecarga de corriente", solutions: solF0 },
+                "YORK": { desc: "Protección alta temperatura descarga compresor", solutions: solP2 }
+            },
+            "P3": {
+                "GENERAL": {
+                    desc: "Temperatura externa muy baja (Protección de baja temperatura).",
+                    solutions: solP3
+                },
+                "CIAC Carrier": { desc: "Temperatura externa muy baja", solutions: solP3 },
+                "KIELMANN SERIE MO": { desc: "Protección de sobrecarga de corriente", solutions: solF0 },
+            },
+            "H3": {
+                "GENERAL": {
+                    desc: "Protección de sobrecarga o alta temperatura del compresor. El protector térmico se activó.",
+                    solutions: solH3
+                },
+                "CIAC Carrier": { desc: "Protección de sobrecarga o alta temperatura del compresor (P2)", solutions: solH3 },
+                "KIELMANN SERIE MO": { desc: "Protección de sobrecarga o alta temperatura del compresor (P2)", solutions: solH3 },
+                "LG": { desc: "Protección de sobrecarga del compresor (CH09)", solutions: solH3 },
+                "MIDEA": { desc: "Protección de sobrecarga o alta temperatura del compresor (H3)", solutions: solH3 },
+                "MIRAGE (Mangnum 32)": { desc: "Protección de sobrecarga o alta temperatura del compresor (P2)", solutions: solH3 },
+                "MIRAGE (XR)": { desc: "Protección de sobrecarga o alta temperatura del compresor (E198)", solutions: solH3 },
+                "NORDYNE": { desc: "Protección de sobrecarga o alta temperatura del compresor", solutions: solH3 },
+                "SAMSUNG": { desc: "Protección de sobrecarga o alta temperatura del compresor (P4)", solutions: solH3 },
+                "TCL": { desc: "Protección de sobrecarga o alta temperatura del compresor", solutions: solH3 },
+                "TRANE": { desc: "Protección de sobrecarga o alta temperatura del compresor", solutions: solH3 },
+                "YORK": { desc: "Protección de sobrecarga o alta temperatura del compresor", solutions: solH3 }
+            },
+            "EP": {
+                "GENERAL": {
+                    desc: "Sensor de temperatura carcaza del compresor (Protector térmico). Falla en la detección de temperatura del compresor.",
+                    solutions: solEP
+                },
+            },
+            "EA": {
+                "GENERAL": {
+                    desc: "Falla sensor de corriente. La PCB no puede medir el consumo de amperios del equipo.",
+                    solutions: solEA
+                },
+            },
+            "EC": {
+                // CORRECCIÓN: Descripción general según CSV: Detección de fugas/escasez de refrigerante.
+                "GENERAL": {
+                    desc: "Detección de fugas de refrigerante o escasez de refrigerante (ODU - Unidad Exterior).",
+                    solutions: solEC_fugas
+                },
+                "YORK": { desc: "Detección de fugas de refrigerante (E554)", solutions: solEC_fugas },
+                "KIELMANN SERIE MO": { desc: "Detección de fugas de refrigerante (E554)", solutions: solEC_fugas },
+                "CIAC Carrier": { desc: "Detección de fugas de refrigerante (E554)", solutions: solEC_fugas },
+                "CONFORFRESH": { desc: "Error de detección de señal (E4)", solutions: solEC_fugas },
+                "TCL": { desc: "Error de comunicación de la válvula de expansión electrónica (EEV) o Detección de fugas (EC)", solutions: solEC }, // Deja comunicación como referencia cruzada
+                "TRANE": { desc: "Error de comunicación de la válvula de expansión electrónica (EEV) o Detección de fugas (EC)", solutions: solEC } // Deja comunicación como referencia cruzada
+            },
+            "CH02": {
+                "GENERAL": {
+                    desc: "Error sensor de entrada al evaporador (LG).",
+                    solutions: solE5 // Referencia a E5 General
+                },
+                "LG": { desc: "Error sensor de entrada al evaporador (CH02) o El sensor de temperatura de la bobina del evaporador T2 está en circuito abierto o tiene corto circuito", solutions: solE5 } // Referencia a E5 General
+                
+            },
+            "CH06": {
+                "GENERAL": {
+                    desc: "Error Sensor de salida del evaporador (LG).",
+                    solutions: solCH06
+                },
+                "LG": { desc: "Error Sensor de salida del evaporador (CH06)", solutions: solCH06 }
+            },
+            "CH12": {
+                "GENERAL": {
+                    desc: "Sensor medio del evaporador (LG).",
+                    solutions: solCH12
+                },
+                "LG": { desc: "Sensor medio del evaporador (CH12)", solutions: solCH12 }
+            },
+            "CH22": {
+                "GENERAL": {
+                    desc: "Corriente máxima en el transformador (LG). Sobrecarga en la línea AC.",
+                    solutions: solCH22_combined
+                },
+                "LG": { desc: "Corriente máxima en el transformador (CH22)", solutions: solCH22_combined }
+            },
+            "CH34": {
+                "GENERAL": {
+                    desc: "Protección de alta presión en el sistema (LG).",
+                    solutions: ["Limpia a fondo las bobinas del condensador exterior (unidad outdoor).", "Verifica si hay exceso de refrigerante. Si la presión es alta, un técnico debe ajustar la carga.", "Revisa el sensor o presostato de alta presión. Si está activado o defectuoso, reemplázalo."]
+                },
+                "LG": { desc: "Protección de alta presión en el sistema (CH34)", solutions: ["Limpia a fondo las bobinas del condensador exterior (unidad outdoor).", "Verifica si hay exceso de refrigerante. Si la presión es alta, un técnico debe ajustar la carga.", "Revisa el sensor o presostato de alta presión. Si está activado o defectuoso, reemplázalo."] }
+            },
+            "CH35": {
+                "GENERAL": {
+                    desc: "Protección de Baja presión en el sistema (LG).",
+                    solutions: solCH35
+                },
+                "LG": { desc: "Protección de Baja presión en el sistema (CH35)", solutions: solCH35 },
+                "YORK": { desc: "Protección de Baja presión en el sistema (P6)", solutions: solCH35 }
+            },
+            "P6": {
+                "GENERAL": {
+                    desc: "Protección de Baja presión en el sistema.",
+                    solutions: solCH35
+                },
+            },
+            "C142": {
+                "GENERAL": {
+                    desc: "Error sensor de humedad (SAMSUNG).",
+                    solutions: solC142
+                },
+                "SAMSUNG": { desc: "Error sensor de humedad (C142)", solutions: solC142 }
+            },
+            "EB": {
+                "GENERAL": {
+                    desc: "Error de comunicación entre tarjeta evaporador y tarjeta display (TCL/TRANE).",
+                    solutions: solEB
+                },
+            },
+            "CL": {
+                "GENERAL": {
+                    desc: "Filtro de aire (Limpieza). Recordatorio de mantenimiento/limpieza de filtros.",
+                    solutions: solCL
+                },
+                "YORK": { desc: "Filtro de aire (Limpieza) (CL)", solutions: solCL }
+            },
+            "E143": {
+                "GENERAL": {
+                    desc: "Error sensor de movimiento (SAMSUNG).",
+                    solutions: solE143
+                },
+                "SAMSUNG": { desc: "Error sensor de movimiento (E143)", solutions: solE143 }
+            },
+            "F8": {
+                "GENERAL": {
+                    desc: "El sensor de temperatura de la succión del compresor está en circuito abierto o cortocircuito.",
+                    solutions: ["Verifica el sensor de succión del compresor (pegado al tubo de succión en la unidad exterior). Mide su resistencia con un multímetro.", "Verifica la conexión del sensor F8 a la PCB exterior.", "Si la resistencia no es correcta, reemplaza el sensor F8."]
+                }
+            },
+            "FD": {
+                "GENERAL": {
+                    desc: "Falta de fase o secuencia de fase (Para equipos Trifásicos).",
+                    solutions: ["Verifica el voltaje de las tres fases (L1, L2, L3) con un multímetro para asegurar que todas estén presentes y con el voltaje correcto (ej. 220V o 440V).", "Revisa la secuencia de fase. Si es incorrecta, un electricista debe invertir dos de las líneas de fase en el breaker o en la bornera exterior."]
+                }
+            },
+            "E5_SAMSUNG": {
+                "SAMSUNG": {
+                    desc: "La configuración del modelo interior y exterior es incorrecta. Las unidades son incompatibles.",
+                    solutions: ["Verifica que la capacidad (BTUs) y el tipo (Inverter/On-Off) de la unidad interior coincidan con la unidad exterior, según el manual del fabricante.", "Un técnico debe reprogramar el dip-switch o la memoria del equipo para configurar el tamaño si es posible, o reemplazar la unidad incompatible."]
+                }
+            },
+            "E122": {
+                "SAMSUNG": {
+                    desc: "Error sensor de entrada al evaporador (Similar a CH02 de LG).",
+                    solutions: solE5 // Referencia a E5 General
+                }
+            },
+            "E123": {
+                "SAMSUNG": {
+                    desc: "Error Sensor de salida del evaporador (Similar a CH06 de LG).",
+                    solutions: solCH06 // Referencia a CH06 General
+                }
+            },
+            "E125": {
+                "SAMSUNG": {
+                    desc: "Sensor medio del evaporador (Similar a CH12 de LG).",
+                    solutions: solCH12 // Referencia a CH12 General
+                }
+            },
+            "E140": {
+                "SAMSUNG": {
+                    desc: "Filtro de aire (Limpieza). Recordatorio de mantenimiento.",
+                    solutions: solCL // Referencia a CL General
+                }
+            },
+            "E237": {
+                "SAMSUNG": {
+                    desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito",
+                    solutions: solF2 // Referencia a E5 General
+                }
+            },
+            "E251": {
+                "SAMSUNG": {
+                    desc: "El sensor de temperatura de descarga del compresor TP circuito abierto o cortocircuito",
+                    solutions: solF3 // Referencia a E5 General
+                }
+            },
+            "E162": {
+                "SAMSUNG": {
+                    desc: "Error de parámetro EEPROM de la unidad exterior",
+                    solutions: solF4 // Referencia a E5 General
+                }
+            },
+            "E155": {
+                "SAMSUNG": {
+                    desc: "La velocidad del ventilador exterior funciona fuera del rango normal",
+                    solutions: solF5 // Referencia a E5 General
+                }
+            },
+            "E464": {
+                "SAMSUNG": {
+                    desc: "Protección contra sobretensión o baja tensión (Voltaje)",
+                    solutions: solP1 // Referencia a E5 General
+                }
+            },
+            "E500": {
+                "SAMSUNG": {
+                    desc: "Protección do alta temperatura del módulo IPM",
+                    solutions: solP2 // Referencia a E5 General
+                }
+            },
+            "E461": {
+                "SAMSUNG": {
+                    desc: "Error de accionamiento del compresor inverter",
+                    solutions: solP4 // Referencia a E5 General
+                }
+            },
+            "E122": {
+                "SAMSUNG": {
+                    desc: "Error sensor de entrada al evaporador",
+                    solutions: solE5 // Referencia a E5 General
+                }
+            },
+            "E123": {
+                "SAMSUNG": {
+                    desc: "Error Sensor de salida del evaporador",
+                    solutions: solE6 // Referencia a E5 General
+                }
+            },
+            "E125": {
+                "SAMSUNG": {
+                    desc: "Sensor medio del evaporador",
+                    solutions: solCH12 // Referencia a E5 General
+                }
+            },
+            "E101": {
+                "SAMSUNG": {
+                    desc: "Error de comunicación entre tarjeta evaporador y tarjeta display",
+                    solutions: solEB // Referencia a E5 General
+                }
+            },
+            "E198": {
+                "SAMSUNG": {
+                    desc: "Proteccion alta temperatura descarga compresor",
+                    solutions: solH3 // Referencia a E5 General
+                }
+            },
+
+            "F6": {
+                "KIELMANN SERIE CO": {
+                    desc: "El sensor de temperatura ambiente exterior T4 circuito abierto o cortocircuito",
+                    solutions: solF1 // Referencia a E5 General
+                }
+            },
+            "F7": {
+                "KIELMANN SERIE CO": {
+                    desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito",
+                    solutions: solF2 // Referencia a E5 General
+                }
+            },
+            "F9": {
+                "KIELMANN SERIE CO": {
+                    desc: "El sensor de temperatura de descarga del compresor TP circuito abierto o cortocircuito",
+                    solutions: solF3 // Referencia a E5 General
+                }
+            },
+            "FC": {
+                "KIELMANN SERIE CO": {
+                    desc: "Error de accionamiento del compresor inverter",
+                    solutions: solP4 // Referencia a E5 General
+                }
+            },
+
+            "CH44": {
+            "LG": {
+                 desc: "El sensor de temperatura ambiento exterior T4 circuito abierto o cortocircuito",
+                 solutions: solF1 // Referencia a E5 General
+                }
+            },
+            "CH45": {
+            "LG": {
+                 desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito",
+                 solutions: solF2 // Referencia a E5 General
+                }
+            },
+            "CH32": {
+            "LG": {
+                 desc: "El sensor de temperatura de descarga del compresor TP circuito abierto o cortocircuito",
+                 solutions: solF3 // Referencia a E5 General
+                }
+            },
+            "CH60": {
+            "LG": {
+                 desc: "Error de parámetro EEPROM de la unidad exterior",
+                 solutions: solF4 // Referencia a E5 General
+                }
+            },
+            "CH67": {
+            "LG": {
+                 desc: "La velocidad del ventilador exterior funciona fuera del rango normal",
+                 solutions: solF5 // Referencia a E5 General
+                }
+            },
+            "CH21": {
+            "LG": {
+                 desc: "Mal funcionamiento de IPM o protección de corriente IGBT demasiado fuerte",
+                 solutions: solP0 // Referencia a E5 General
+                }
+            },
+            "CH62": {
+            "LG": {
+                 desc: "Protección do alta temperatura del módulo IPM",
+                 solutions: solP2 // Referencia a E5 General
+                }
+            },
+            "CH26": {
+            "LG": {
+                 desc: "Error de accionamiento del compresor inverter",
+                 solutions: solP4 // Referencia a E5 General
+                }
+            },
+            "CH26": {
+            "LG": {
+                 desc: "Error de accionamiento del compresor inverter",
+                 solutions: solP4 // Referencia a E5 General
+                }
+            },
+            // ====================================================================================
+            // *** NUEVAS ENTRADAS AÑADIDAS DESDE EL CSV ***
+            // ====================================================================================
+            "F0": {
+                "GENERAL": {
+                    desc: "Protección de sobrecarga de corriente. Indica que el compresor está consumiendo demasiado amperaje.",
+                    solutions: solF0
+                },
+                "CIAC Carrier": { desc: "Protección de sobrecarga de corriente", solutions: solF0 },
+                "KIELMANN SERIE MO": { desc: "Protección de sobrecarga de corriente (P2)", solutions: solF0 },
+                "MIRAGE": { desc: "Protección de sobrecarga de corriente (P2)", solutions: solF0 },
+                "YORK": { desc: "Protección de sobrecarga de corriente", solutions: solF0 }
+            },
+            "F4": {
+                "GENERAL": {
+                    desc: "Error de parámetro EEPROM de la unidad exterior. Fallo en la memoria de configuración de la PCB exterior.",
+                    solutions: solF4
+                },
+                "CIAC Carrier": { desc: "Error de parámetro EEPROM de la unidad exterior", solutions: solF4 },
+                "KIELMANN SERIE CO": { desc: "La velocidad del ventilador interior funciona fuera del rango normal", solutions: solE3 },
+                "KIELMANN SERIE MO": { desc: "Error de parámetro EEPROM de la unidad exterior", solutions: solF4 },
+                "MIRAGE Mangnum 32": { desc: "Error de parámetro EEPROM de la unidad exterior (CH60)", solutions: solF4 },
+                "MIRAGE XR": { desc: "El sensor de temperatura de la bobina del condensador T3 está en circuito abierto o tiene corto en circuito", solutions: solF2 },
+                "YORK": { desc: "Error de parámetro EEPROM de la unidad exterior", solutions: solF4 }
+            },
+            "F5": {
+                "GENERAL": {
+                    desc: "La velocidad del ventilador exterior funciona fuera del rango normal (problema con el sensor de efecto Hall o motor).",
+                    solutions: solF5
+                },
+                "CIAC Carrier": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal", solutions: solF5 },
+                "KIELMANN SERIE MO": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal", solutions: solF5 },
+                "KIELMANN SERIE CO": { desc: "Mal funcionamiento de IPM o protección de corriente IGBT demasiado fuerte", solutions: solP0 },
+                "MIRAGE (Mangnum 32)": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal", solutions: solF5 },
+                "YORK": { desc: "La velocidad del ventilador exterior funciona fuera del rango normal (EF)", solutions: solF5 }
+            },
+            "P4": {
+                "GENERAL": {
+                    desc: "Error de accionamiento del compresor Inverter. Fallo en la lógica o circuito del compresor.",
+                    solutions: solP4
+                },
+                "CIAC Carrier": { desc: "Error de accionamiento del compresor Inverter", solutions: solP4 },
+                "HACEB": { desc: "Error de accionamiento del compresor Inverter", solutions: solP4 },
+                "KIELMANN SERIE CO": { desc: "Sensor de temperatura carcaza del compresor (Protector termico)", solutions: solP4 },
+                "KIELMANN SERIE MO": { desc: "Error de accionamiento del compresor Inverter", solutions: solEP },
+                "LG": { desc: "Error de accionamiento del compresor Inverter (CH26)", solutions: solP4 },
+                "MIDEA": { desc: "Error de accionamiento del compresor Inverter", solutions: solP4 },
+                "MIRAGE (Mangnum 32)": { desc: "Error de accionamiento del compresor Inverter", solutions: solP4 },
+                "NORDYNE": { desc: "Error de accionamiento del compresor Inverter", solutions: solP4 },
+                "SAMSUNG": { desc: "Error de accionamiento del compresor Inverter (E461)", solutions: solP4 },
+                "TCL": { desc: "Proteccion alta temperatura descarga compresor", solutions: solH3 }
+            },
+            "P5": {
+                "GENERAL": {
+                    desc: "Conflicto en el modo de operación (Ej: Interior quiere Frío y Exterior está en Calor).",
+                    solutions: solP5
+                },
+                "MIDEA": { desc: "Protección do alta temperatura del módulo IPM", solutions: solP2 }
+            },
+            "P9": {
+                "GENERAL": {
+                    desc: "Protección del drive (Software control). Error de software o firmware en la unidad exterior.",
+                    solutions: solP9
+                },
+                "TCL": { desc: "Protección del drive (Software control)", solutions: solP9 },
+                "TRANE": { desc: "Protección del drive (Software control)", solutions: solP9 }
+            },
+            "UE": {
+                "GENERAL": {
+                    desc: "Error de detección del Sensor de voltaje. Fallo en el circuito que mide el voltaje de entrada.",
+                    solutions: solUE
+                },
+                "TCL": { desc: "El Sensor de voltaje", solutions: solUE },
+                "TRANE": { desc: "El Sensor de voltaje", solutions: solUE }
+            },
+        };
+
+        function searchError() {
+            const codeInput = document.getElementById('error-code');
+            const code = codeInput.value.toUpperCase().trim();
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            if (!code) {
+                resultsDiv.innerHTML = '<p class="no-results">¡Por favor, ingresa un código para comenzar el diagnóstico!</p>';
+                codeInput.focus();
+                return;
+            }
+
+            if (!errorData[code]) {
+                resultsDiv.innerHTML = `<p class="no-results">El código <b>${code}</b> no se encontró en nuestra base de datos. Intenta con otro (ej. E1).</p>`;
+                return;
+            }
+
+            // Usamos un contenedor de tarjetas en lugar de la tabla
+            let cardContainer = '<div class="result-card-container">';
+            
+            // Ordenamos las marcas para que "GENERAL" aparezca primero
+            const sortedBrands = Object.keys(errorData[code]).sort((a, b) => {
+                if (a === "GENERAL") return -1;
+                if (b === "GENERAL") return 1;
+                return 0;
+            });
+
+            for (let i = 0; i < sortedBrands.length; i++) {
+                const brand = sortedBrands[i];
+                const info = errorData[code][brand];
+                // Cada tarjeta es un resultado
+                cardContainer += `
+                    <div class="result-card" style="animation: fadeInUp 0.5s ease-out;">
+                        <div class="card-brand">${brand}</div>
+                        <div class="card-description"><b>Descripción:</b> ${info.desc}</div>
+                        <button class="solution-btn" 
+                                onclick="toggleSolutions('${code}', '${brand}', this)" 
+                                aria-expanded="false">
+                            Ver Soluciones Rápidas
+                        </button>
+                        <div class="solutions"></div>
+                    </div>
+                `;
+            }
+            cardContainer += '</div>';
+            resultsDiv.innerHTML = cardContainer;
+        }
+
+        // Función refactorizada para obtener las soluciones directamente del objeto errorData
+        function toggleSolutions(code, brand, button) {
+            const solutionsDiv = button.nextElementSibling;
+            // Recuperar el array de soluciones usando el código y la marca
+            const solutions = errorData[code][brand].solutions;
+
+            if (solutionsDiv.classList.contains('active')) {
+                // Ocultar
+                solutionsDiv.classList.remove('active');
+                button.textContent = 'Ver Soluciones Rápidas';
+                button.setAttribute('aria-expanded', 'false');
+            } else {
+                // Mostrar
+                solutionsDiv.innerHTML = '<ul>' + solutions.map(sol => `<li>${sol}</li>`).join('') + '</ul>';
+                
+                solutionsDiv.classList.add('active');
+                button.textContent = 'Ocultar Soluciones';
+                button.setAttribute('aria-expanded', 'true');
+            }
+        }
+        
+        // Función para limpiar resultados al empezar a escribir
+        function clearResults() {
+             const resultsDiv = document.getElementById('results');
+             if(resultsDiv.innerHTML) {
+                 resultsDiv.innerHTML = '';
+             }
+        }
+        
+        // Asociar la búsqueda a la tecla Enter en el input
+        document.getElementById('error-code').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchError();
+            }
+        });
+        
+        // =========================================================
+        // === NUEVAS FUNCIONES DE SCROLL ===
+        // =========================================================
+        
+        const scrollToTopBtn = document.getElementById("scrollToTopBtn");
+
+        // Función para subir con scroll suave
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // Hace que el desplazamiento sea suave
+            });
+        }
+        
+        // Muestra u oculta el botón dependiendo de la posición de scroll
+        window.onscroll = function() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                // Mostrar cuando el scroll supera los 300px
+                scrollToTopBtn.style.display = "block";
+            } else {
+                // Ocultar
+                scrollToTopBtn.style.display = "none";
+            }
+        };
+        
+        // Asignar la función al botón (aunque ya se hizo en el HTML, es una buena práctica)
+        // scrollToTopBtn.addEventListener("click", scrollToTop);
+        
+    </script>
+</body>
+</html>
